@@ -1,0 +1,18 @@
+{
+  "name": "restaurant-qr-ordering",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": [
+    "apps/*",
+    "backend",
+    "packages/*",
+    "services/*"
+  ],
+  "scripts": {
+    "dev:customer": "npm --workspace apps/customer-web run dev",
+    "dev:staff": "npm --workspace apps/staff-dashboard run dev",
+    "dev:api": "npm --workspace backend run dev",
+    "lint": "npm run lint --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present"
+  }
+}

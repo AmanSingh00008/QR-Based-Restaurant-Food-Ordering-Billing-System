@@ -1,0 +1,8 @@
+{
+  "name": "@restaurant/service-api",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "echo \"No service lint configured yet\""
+  }
+}
