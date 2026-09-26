@@ -14,5 +14,8 @@
     "dev:api": "npm --workspace backend run dev",
     "lint": "npm run lint --workspaces --if-present",
     "build": "npm run build --workspaces --if-present"
+  },
+  "dependencies": {
+    "mongoose": "^9.10.2"
   }
 }
