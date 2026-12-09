@@ -1,0 +1,100 @@
+:root {
+  font-family: system-ui, sans-serif;
+  color: #251d18;
+  background: #fbf5ec;
+  line-height: 1.5;
+  font-synthesis: none;
+  --accent: #894222;
+  --border: #e6d9cc;
+  --muted: #67574d;
+  --paper: #fffdf9;
+}
+* { box-sizing: border-box; }
+body { margin: 0; }
+button, input, select { font: inherit; }
+button, summary { cursor: pointer; }
+button, input, select, summary { min-block-size: 44px; }
+button, input, select { border: 1px solid var(--border); border-radius: .55rem; }
+button { padding: .45rem .75rem; background: var(--paper); color: inherit; }
+button:disabled { cursor: not-allowed; opacity: .65; }
+:focus-visible { outline: 3px solid #176d63; outline-offset: 3px; }
+p { margin: .6rem 0; }
+h1, h2, h3 { line-height: 1.1; }
+h2 { margin: 0 0 1rem; }
+h3 { margin: 0; font-size: 1.15rem; }
+.ordering { max-width: 72rem; margin: auto; padding: clamp(.85rem, 3vw, 2rem); }
+.masthead { border-radius: 1rem; padding: clamp(1.4rem, 4vw, 3rem); background: #292219; color: #fff8ed; margin-bottom: 2rem; }
+.masthead h1 { font-family: Georgia, serif; margin: 1rem 0 .5rem; font-size: clamp(2.4rem, 7vw, 4.75rem); font-weight: normal; }
+.masthead p { max-width: 37rem; color: #f1dfc8; }
+.brand { color: #eac89e; font-size: .78rem; font-weight: 750; letter-spacing: .15em; display: flex; align-items: center; gap: .55rem; }
+.brand-logo { width: 2rem; height: 2rem; object-fit: contain; border-radius: .25rem; }
+.restaurant-meta { font-size: .9rem; }
+.brand-mark { color: #f0be71; font-size: 1.2rem; }
+.table-badge { display: inline-block; margin-top: 1rem; padding: .25rem .65rem; border: 1px solid #a78d71; border-radius: 99rem; }
+.panel { padding: clamp(.95rem, 2.5vw, 1.4rem); border: 1px solid var(--border); border-radius: .9rem; background: var(--paper); }
+.ordering-grid { display: grid; gap: 1.5rem; align-items: start; }
+.field { display: grid; gap: .35rem; margin-bottom: .8rem; font-weight: 600; }
+.field input, .field select { width: 100%; padding: .45rem .65rem; background: #fff; color: #251d18; font-weight: 400; }
+.category-filters { display: flex; gap: .5rem; flex-wrap: wrap; margin: 0 0 1rem; }
+.category-filters [aria-pressed="true"] { border-color: #36281f; background: #36281f; color: #fff8ed; }
+.menu-list, .line-list, .progress-list { list-style: none; padding: 0; margin: 0; }
+.menu-list { display: grid; gap: .65rem; }
+.menu-card { padding: 1rem; border: 1px solid var(--border); border-radius: .8rem; background: var(--paper); }
+.menu-card-top { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; }
+.menu-card p { color: var(--muted); margin: .4rem 0; }
+.menu-card details { margin-top: .45rem; }
+.menu-card summary { color: var(--accent); font-weight: 650; padding: .55rem 0; }
+.menu-card form { max-width: 26rem; margin: .5rem 0 0; }
+.menu-card fieldset { border: 0; padding: 0; margin: 0 0 .8rem; }
+.menu-card legend { font-weight: 650; }
+.check { display: flex; align-items: center; gap: .5rem; min-height: 44px; }
+.check input { min-block-size: auto; inline-size: 1rem; block-size: 1rem; }
+.dish-photo { display: block; width: 100%; max-height: 12rem; object-fit: cover; border-radius: .5rem; margin-bottom: .8rem; }
+.dish-tags { display: flex; flex-wrap: wrap; gap: .4rem; list-style: none; margin: .5rem 0; padding: 0; }
+.dish-tags li { font-size: .85rem; padding: .15rem .5rem; border-radius: 2rem; background: #e4eee8; color: #235245; }
+.cart-jump { display: inline-flex; align-items: center; min-height: 44px; color: var(--accent); font-weight: 650; margin-bottom: .6rem; }
+.price { white-space: nowrap; font-weight: 750; }
+.pill { display: inline-block; padding: .2rem .65rem; border-radius: 20rem; color: #15554c; background: #dbeee6; font-weight: 650; }
+.sold-out { margin-top: .5rem; background: #efe7df; color: #5c4b42; }
+.line-list li, .row, .totals, .bill-totals div { display: flex; justify-content: space-between; align-items: start; gap: .6rem; }
+.line-list li { padding: .7rem 0; border-bottom: 1px solid var(--border); }
+.line-meta { min-width: 0; overflow-wrap: anywhere; }
+.line-meta small { display: block; color: var(--muted); }
+.quantity { display: flex; align-items: center; gap: .4rem; }
+.quantity button { min-inline-size: 44px; padding: 0; font-size: 1.2rem; }
+.totals { padding-top: .7rem; }
+.fine-print, .empty, .order-code { color: var(--muted); }
+.fine-print { font-size: .9rem; }
+.primary { background: var(--accent); color: #fff; border-color: var(--accent); font-weight: 650; }
+.primary:not(:disabled):hover { background: #713319; }
+.full { width: 100%; }
+.quiet { color: var(--accent); font-weight: 650; }
+.notice { padding: .6rem .8rem; border-radius: .45rem; }
+.error { background: #fae6df; color: #702417; }
+.tracker { max-width: 48rem; margin: 0 auto; }
+.order-code { overflow-wrap: anywhere; }
+.progress-list { display: flex; flex-wrap: wrap; gap: .4rem; margin: .65rem 0; }
+.progress-list li { border-bottom: 3px solid var(--border); padding: .3rem .45rem; color: var(--muted); font-size: .87rem; }
+.progress-list li[data-done="true"] { border-color: #176d63; }
+.progress-list li[aria-current="step"] { font-weight: 750; color: #15554c; }
+.bill-totals { margin: .6rem 0; }
+.bill-totals dd { margin: 0; }
+.bill-total { font-weight: 800; border-top: 1px solid var(--border); margin-top: .3rem; padding-top: .35rem; }
+.receipt { margin-top: 1rem; border-top: 1px dashed var(--border); padding-top: 1rem; }
+@media (min-width: 49rem) {
+  .ordering-grid { grid-template-columns: minmax(0, 1fr) minmax(18rem, .62fr); }
+  .cart-panel { position: sticky; top: 1rem; }
+  .cart-jump { display: none; }
+}
+@media print {
+  .masthead, .quiet, .progress-list { display: none; }
+  .tracker:has(.receipt) > :not(.receipt) { display: none; }
+  .tracker, .receipt { border: 0; padding: 0; }
+  :root { background: #fff; }
+}
+.table-actions { display: flex; gap: .75rem; flex-wrap: wrap; align-items: flex-start; margin-top: 1rem; }
+.table-actions .table-badge { margin-top: 0; min-height: 44px; display: inline-flex; align-items: center; }
+.assistance-buttons { display: flex; gap: .5rem; flex-wrap: wrap; }
+.assistance-buttons button { background: transparent; border-color: #a78d71; color: #fff8ed; }
+.assistance-buttons button:not(:disabled):hover { background: #49392b; }
+.assistance p { margin-bottom: 0; font-size: .9rem; }
