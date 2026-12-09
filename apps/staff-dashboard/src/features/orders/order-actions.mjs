@@ -1,0 +1,50 @@
+const next = {
+  placed: ['accepted', 'cancelled'],
+  accepted: ['preparing', 'cancelled'],
+  preparing: ['ready', 'cancelled'],
+  ready: ['served', 'cancelled'],
+  served: [],
+  cancelled: [],
+  completed: [],
+};
+
+const permissions = {
+  admin: ['accepted', 'preparing', 'ready', 'served', 'cancelled'],
+  cashier: [],
+  kitchen: ['accepted', 'preparing', 'ready', 'served', 'cancelled'],
+};
+
+export const orderStatuses = Object.keys(next);
+const closed = new Set(['served', 'cancelled', 'completed']);
+
+export function orderActions(order, role) {
+  if (order.paymentStatus === 'paid') return [];
+  return (next[order.status] ?? []).filter((status) =>
+    permissions[role]?.includes(status)
+  );
+}
+
+export const actionLabels = {
+  accepted: 'Accept order', preparing: 'Start preparing', ready: 'Mark ready',
+  served: 'Mark served', cancelled: 'Cancel order',
+};
+
+export function compareOrders(a, b) {
+  const archived = (status) => closed.has(status) ? 1 : 0;
+  const priority = archived(a.status) - archived(b.status);
+  if (priority !== 0) return priority;
+  const time = (order) => Date.parse(order.createdAt) || 0;
+  return archived(a.status) ? time(b) - time(a) : time(a) - time(b);
+}
+
+export function delayedOrder(order, now = Date.now()) {
+  return !closed.has(order.status) && now - Date.parse(order.createdAt) >= 20 * 60 * 1000;
+}
+
+export function orderMatches(order, filter) {
+  if (filter === 'all') return true;
+  if (filter === 'active') return !closed.has(order.status);
+  if (filter === 'delayed') return delayedOrder(order);
+  if (filter === 'paid') return order.paymentStatus === 'paid';
+  return order.status === filter;
+}
