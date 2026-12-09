@@ -1,5 +1,5 @@
 const { EventEmitter } = require('node:events');
-const allowed = new Set(['order.created', 'order.status.changed', 'payment.updated']);
+const allowed = new Set(['order.created', 'order.status.changed', 'order.payment.recorded', 'order.refund.recorded']);
 const clean = (value) => typeof value === 'string' && value.length < 100 ? value : undefined;
 
 function orderEvents(redis, subscriber, prefix) {
