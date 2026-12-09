@@ -13,9 +13,14 @@
     "dev:staff": "npm --workspace apps/staff-dashboard run dev",
     "dev:api": "npm --workspace backend run dev",
     "lint": "npm run lint --workspaces --if-present",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "seed:demo": "npm --workspace backend run seed:demo"
   },
   "dependencies": {
     "mongoose": "^9.10.2"
+  },
+  "engines": {
+    "node": ">=22"
   }
 }
