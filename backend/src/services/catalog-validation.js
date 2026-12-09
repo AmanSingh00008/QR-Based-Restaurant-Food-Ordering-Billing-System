@@ -84,7 +84,7 @@ function validateMenuItem(body, { partial = false } = {}) {
   requireBody(body);
   rejectUnknownFields(body, [
     'name', 'category', 'description', 'pricePaise', 'available', 'variants', 'modifiers',
-    'tags', 'allergens', 'imageUrl', 'prepMinutes',
+    'tags', 'allergens', 'imageUrl', 'prepMinutes', 'kitchenStation',
   ]);
   const result = {};
   const provided = (field) => Object.hasOwn(body, field);
@@ -100,6 +100,7 @@ function validateMenuItem(body, { partial = false } = {}) {
   for (const field of ['tags', 'allergens']) {
     if (provided(field)) result[field] = textList(body[field], field);
   }
+  if (provided('kitchenStation')) result.kitchenStation = cleanText(body.kitchenStation, 'kitchenStation', 60);
   if (provided('imageUrl')) result.imageUrl = imageUrlValue(body.imageUrl);
   if (provided('prepMinutes')) {
     result.prepMinutes = body.prepMinutes === null ? null : boundedInteger(body.prepMinutes, 'prepMinutes', 1, 180);

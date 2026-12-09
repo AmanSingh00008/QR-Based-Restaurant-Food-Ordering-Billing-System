@@ -47,6 +47,7 @@ const menuItemSchema = new mongoose.Schema({
   tags: labelsField(),
   allergens: labelsField(),
   imageUrl: { type: String, trim: true, maxlength: 2048, default: '', validate: validMenuImageUrl },
+  kitchenStation: { type: String, trim: true, maxlength: 60, default: 'Kitchen' },
   prepMinutes: { type: Number, min: 1, max: 180, default: null,
     validate: (minutes) => minutes === null || Number.isInteger(minutes) },
 }, { timestamps: true });

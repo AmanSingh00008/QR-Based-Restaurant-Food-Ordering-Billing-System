@@ -14,6 +14,7 @@ function toMenuItem(item) {
     tags: Array.from(item.tags ?? []),
     allergens: Array.from(item.allergens ?? []),
     imageUrl: item.imageUrl ?? '',
+    kitchenStation: item.kitchenStation ?? 'Kitchen',
     prepMinutes: item.prepMinutes ?? null,
   };
 }
