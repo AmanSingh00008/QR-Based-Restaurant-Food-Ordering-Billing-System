@@ -68,10 +68,12 @@ export default function Menu({ items, locked, onAdd }) {
   const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
   const [tag, setTag] = useState('');
+  const [inStockOnly, setInStockOnly] = useState(false);
   const categories = [...new Set(items.map((item) => item.category || 'Menu'))];
   const tags = [...new Set(items.flatMap((item) => item.tags ?? []))].sort();
   const search = query.trim().toLowerCase();
   const filtered = items.filter((item) => (!category || (item.category || 'Menu') === category) &&
+    (!inStockOnly || item.available) &&
     (!tag || item.tags?.includes(tag)) &&
     (!search || [item.name, item.description, item.category, ...(item.tags ?? [])].join(' ').toLowerCase().includes(search)));
 
@@ -91,6 +93,10 @@ export default function Menu({ items, locked, onAdd }) {
           <option value="">All tags</option>
           {tags.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
         </select>
+      </label>}
+      {items.some((item) => !item.available) && <label className="check">
+        <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} />
+        Hide sold-out dishes
       </label>}
       {!filtered.length && <p className="empty">{items.length ? 'No dishes match your search.' : 'No dishes are available yet.'}</p>}
       <ul className="menu-list">{filtered.map((item) => <MenuItem key={item.id} item={item} locked={locked} onAdd={onAdd} />)}</ul>
