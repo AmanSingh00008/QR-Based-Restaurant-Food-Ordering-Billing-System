@@ -10,6 +10,7 @@ const normalize = (status) => String(status ?? '').toLowerCase().replace(/[^a-z]
 export default function OrderTracker({ token, orderId, initialOrder, onDismiss }) {
   const [order, setOrder] = useState(initialOrder);
   const [error, setError] = useState('');
+  const [lastUpdated, setLastUpdated] = useState(null);
   const [bill, setBill] = useState(null);
   const [billError, setBillError] = useState('');
   const [billLoading, setBillLoading] = useState(false);
@@ -22,6 +23,7 @@ export default function OrderTracker({ token, orderId, initialOrder, onDismiss }
         const data = await customerApi.order(token, orderId, controller.signal);
         if (!controller.signal.aborted) {
           setOrder(data.order);
+          setLastUpdated(new Date());
           setError('');
         }
       } catch (err) {
@@ -62,6 +64,9 @@ export default function OrderTracker({ token, orderId, initialOrder, onDismiss }
       {!order && !error && <p role="status">Loading order…</p>}
       {order && <>
         <p className="order-code">Order <code>{order.id ?? orderId}</code></p>
+        {lastUpdated && <p className="fine-print">Last checked at <time dateTime={lastUpdated.toISOString()}>
+          {lastUpdated.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit', second: '2-digit' })}
+        </time></p>}
         <p className="pill" role="status">{label(order.status) || 'Received'}</p>
         {order.cancellationReason && <p className="notice error">{order.cancellationReason}</p>}
         {current >= 0 && (
