@@ -6,7 +6,7 @@ export default function Cart({ cart, changeQuantity, onSubmit, submitting, uncer
   const { lines, itemCount, subtotalPaise } = summarizeCart(cart);
   return (
     <aside className="panel cart-panel" aria-labelledby="cart-title">
-      <h2 id="cart-title">Your cart</h2>
+      <h2 id="cart-title" tabIndex={-1}>Your cart</h2>
       {!lines.length ? <p className="empty">Add a dish to get started.</p> : (
         <ul className="line-list">{lines.map((line) => (
           <li key={line.key}>
