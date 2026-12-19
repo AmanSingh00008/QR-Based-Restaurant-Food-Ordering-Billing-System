@@ -17,6 +17,8 @@ export default function Cart({ cart, changeQuantity, onSubmit, submitting, uncer
               <small>{line.quantity > 1 && <>{money(line.unitPricePaise)} each · </>}{money(line.lineTotalPaise)}</small>
             </div>
             <div className="quantity">
+              {line.quantity > 1 && <button disabled={submitting || uncertain} type="button"
+                aria-label={`Remove all ${line.name}`} onClick={() => changeQuantity(line.key, -line.quantity)}>Remove all</button>}
               <button disabled={submitting || uncertain} type="button" aria-label={`Remove one ${line.name}`} onClick={() => changeQuantity(line.key, -1)}>−</button>
               <span>{line.quantity}</span>
               <button disabled={submitting || uncertain || line.quantity >= 20} type="button" aria-label={`Add one ${line.name}`} onClick={() => changeQuantity(line.key, 1)}>+</button>
