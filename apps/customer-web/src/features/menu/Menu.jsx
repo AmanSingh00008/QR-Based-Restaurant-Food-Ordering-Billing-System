@@ -26,7 +26,7 @@ function MenuItem({ item, locked, onAdd }) {
       {Number.isInteger(item.prepMinutes) && item.prepMinutes > 0 && <p><small>About {item.prepMinutes} min to prepare</small></p>}
       {!item.available ? <span className="pill sold-out">Sold out</span> : (
         <details open={expanded} onToggle={(event) => setExpanded(event.currentTarget.open)}>
-          <summary>{hasOptions ? 'Customize and add' : 'Add to cart'}</summary>
+          <summary aria-label={hasOptions ? 'Customize ' + item.name : 'Add ' + item.name + ' to cart'}>{hasOptions ? 'Customize and add' : 'Add to cart'}</summary>
           <form onSubmit={(event) => {
             event.preventDefault();
             if (locked) return;
