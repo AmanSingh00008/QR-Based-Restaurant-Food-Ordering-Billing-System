@@ -98,6 +98,12 @@ export default function Menu({ items, locked, onAdd }) {
         <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} />
         Hide sold-out dishes
       </label>}
+      {(query || category || tag || inStockOnly) && <div className="row">
+        <p role="status">Showing {filtered.length} of {items.length} dishes</p>
+        <button type="button" className="quiet" onClick={() => {
+          setQuery(''); setCategory(''); setTag(''); setInStockOnly(false);
+        }}>Clear menu filters</button>
+      </div>}
       {!filtered.length && <p className="empty">{items.length ? 'No dishes match your search.' : 'No dishes are available yet.'}</p>}
       <ul className="menu-list">{filtered.map((item) => <MenuItem key={item.id} item={item} locked={locked} onAdd={onAdd} />)}</ul>
     </section>
