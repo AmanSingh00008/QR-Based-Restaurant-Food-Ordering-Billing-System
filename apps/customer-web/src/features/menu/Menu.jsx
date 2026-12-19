@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { matchesDish } from './search.mjs';
 import { money } from '../../lib/format.mjs';
 
 function MenuItem({ item, locked, onAdd }) {
@@ -75,7 +76,7 @@ export default function Menu({ items, locked, onAdd }) {
   const filtered = items.filter((item) => (!category || (item.category || 'Menu') === category) &&
     (!inStockOnly || item.available) &&
     (!tag || item.tags?.includes(tag)) &&
-    (!search || [item.name, item.description, item.category, ...(item.tags ?? [])].join(' ').toLowerCase().includes(search)));
+    matchesDish(item, search));
 
   return (
     <section aria-labelledby="menu-title">
