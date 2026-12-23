@@ -1,5 +1,6 @@
 import React from 'react';
 import { useResource } from '../../hooks/useResource.js';
+import { paidShare } from './metrics.mjs';
 import { downloadSummary } from './report-csv.mjs';
 import { money } from '../../lib/format.mjs';
 
@@ -14,6 +15,7 @@ export function Reports({ request }) {
     {data && <dl className="metrics">
       <div className="panel"><dt>Orders</dt><dd>{data.orders}</dd></div>
       <div className="panel"><dt>Paid orders</dt><dd>{data.paidOrders}</dd></div>
+      <div className="panel"><dt>Paid order share</dt><dd>{paidShare(data) == null ? '—' : `${paidShare(data)}%`}</dd></div>
       <div className="panel"><dt>Recorded revenue</dt><dd>{money(data.revenuePaise)}</dd></div>
     </dl>}
   </section>;
