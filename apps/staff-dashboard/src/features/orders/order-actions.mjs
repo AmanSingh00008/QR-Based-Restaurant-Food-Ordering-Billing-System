@@ -33,8 +33,10 @@ export function compareOrders(a, b) {
   const archived = (status) => closed.has(status) ? 1 : 0;
   const priority = archived(a.status) - archived(b.status);
   if (priority !== 0) return priority;
-  const time = (order) => Date.parse(order.createdAt) || 0;
-  return archived(a.status) ? time(b) - time(a) : time(a) - time(b);
+  const left = Date.parse(a.createdAt), right = Date.parse(b.createdAt);
+  if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : 0;
+  if (!Number.isFinite(right)) return -1;
+  return archived(a.status) ? right - left : left - right;
 }
 
 export function delayedOrder(order, now = Date.now()) {

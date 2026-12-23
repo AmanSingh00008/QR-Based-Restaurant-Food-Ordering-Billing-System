@@ -100,3 +100,10 @@ test('finds orders by multiple terms across table, reference and dish', async ()
   assert.equal(orderSearchMatches(order, 'patio rice'), false);
   assert.equal(orderSearchMatches({}, ''), true);
 });
+
+test('does not put corrupted timestamps ahead of real order timestamps', () => {
+  const missing = { status: 'placed' };
+  const valid = { status: 'placed', createdAt: '2026-12-22T10:00:00Z' };
+  assert.deepEqual([missing, valid].sort(compareOrders), [valid, missing]);
+  assert.equal(compareOrders(missing, missing), 0);
+});
