@@ -107,3 +107,10 @@ test('does not put corrupted timestamps ahead of real order timestamps', () => {
   assert.deepEqual([missing, valid].sort(compareOrders), [valid, missing]);
   assert.equal(compareOrders(missing, missing), 0);
 });
+
+test('table directory combines normalized name search and active-state filter', async () => {
+  const { matchesTable } = await import('../src/features/table-management/table-filter.mjs');
+  assert.equal(matchesTable({ name: 'Patio 2', active: false }, ' patio ', 'disabled'), true);
+  assert.equal(matchesTable({ name: 'Patio 2', active: false }, 'patio', 'active'), false);
+  assert.equal(matchesTable({ name: 'Patio 2', active: true }, 'inside', ''), false);
+});

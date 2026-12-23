@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { matchesTable } from './table-filter.mjs';
 import QRCode from 'qrcode';
 import { useResource } from '../../hooks/useResource.js';
 import { tableUrl } from '../../lib/format.mjs';
@@ -68,6 +69,9 @@ export function TableManager({ request }) {
   const [issue, setIssue] = useState('');
   const [message, setMessage] = useState('');
   const [qr, setQR] = useState(null);
+  const [query, setQuery] = useState('');
+  const [status, setStatus] = useState('');
+  const tables = (data ?? []).filter(table => matchesTable(table, query, status));
 
   async function save(body, table, rotate = false) {
     setBusy(true);
@@ -106,7 +110,14 @@ export function TableManager({ request }) {
     {(error || issue) && <p role="alert" className="error">{error || issue}</p>}
     {loading && <p role="status">Loading tables…</p>}
     {!loading && !error && !(data?.length) && <p className="panel muted">No tables yet.</p>}
-    <div className="ticket-grid">{(data ?? []).map((table) => <TableCard key={table.id} table={table} locked={busy} onQR={setQR}
+    <div className="actions">
+      <label>Find table<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Table name" /></label>
+      <label>Table status<select value={status} onChange={event => setStatus(event.target.value)}>
+        <option value="">All tables</option><option value="active">Active</option><option value="disabled">Disabled</option>
+      </select></label>
+    </div>
+    {!loading && !error && data?.length > 0 && <p role="status">Showing {tables.length} of {data.length} tables</p>}
+    <div className="ticket-grid">{tables.map((table) => <TableCard key={table.id} table={table} locked={busy} onQR={setQR}
       onToggle={() => {
         if (!table.active || window.confirm(`Disable ${table.name}? Customers will not be able to order from its link.`)) save({ active: !table.active }, table);
       }}
