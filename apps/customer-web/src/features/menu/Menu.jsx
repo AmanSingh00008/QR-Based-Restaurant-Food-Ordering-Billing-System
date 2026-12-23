@@ -73,10 +73,12 @@ export default function Menu({ items, locked, onAdd }) {
   const [inStockOnly, setInStockOnly] = useState(false);
   const categories = [...new Set(items.map((item) => item.category || 'Menu'))];
   const tags = [...new Set(items.flatMap((item) => item.tags ?? []))].sort();
+  const activeCategory = categories.includes(category) ? category : '';
+  const activeTag = tags.includes(tag) ? tag : '';
   const search = query.trim().toLowerCase();
-  const filtered = sortDishes(items.filter((item) => (!category || (item.category || 'Menu') === category) &&
+  const filtered = sortDishes(items.filter((item) => (!activeCategory || (item.category || 'Menu') === activeCategory) &&
     (!inStockOnly || item.available) &&
-    (!tag || item.tags?.includes(tag)) &&
+    (!activeTag || item.tags?.includes(activeTag)) &&
     matchesDish(item, search)), sort);
 
   return (
@@ -87,11 +89,11 @@ export default function Menu({ items, locked, onAdd }) {
       </label>
       {categories.length > 1 && <div className="category-filters" aria-label="Menu categories">
         {['', ...categories].map((name) => (
-          <button key={name} type="button" aria-pressed={category === name} onClick={() => setCategory(name)}>{name || 'All'}</button>
+          <button key={name} type="button" aria-pressed={activeCategory === name} onClick={() => setCategory(name)}>{name || 'All'}</button>
         ))}
       </div>}
       {!!tags.length && <label className="field">Dietary tags
-        <select value={tag} onChange={(event) => setTag(event.target.value)}>
+        <select value={activeTag} onChange={(event) => setTag(event.target.value)}>
           <option value="">All tags</option>
           {tags.map((entry) => <option key={entry} value={entry}>{entry}</option>)}
         </select>
