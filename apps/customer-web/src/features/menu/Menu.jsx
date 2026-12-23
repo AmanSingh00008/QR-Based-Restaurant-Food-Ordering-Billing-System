@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { matchesDish } from './search.mjs';
+import { matchesDish, sortDishes } from './search.mjs';
 import { money } from '../../lib/format.mjs';
 
 function MenuItem({ item, locked, onAdd }) {
@@ -68,15 +68,16 @@ function MenuItem({ item, locked, onAdd }) {
 export default function Menu({ items, locked, onAdd }) {
   const [category, setCategory] = useState('');
   const [query, setQuery] = useState('');
+  const [sort, setSort] = useState('');
   const [tag, setTag] = useState('');
   const [inStockOnly, setInStockOnly] = useState(false);
   const categories = [...new Set(items.map((item) => item.category || 'Menu'))];
   const tags = [...new Set(items.flatMap((item) => item.tags ?? []))].sort();
   const search = query.trim().toLowerCase();
-  const filtered = items.filter((item) => (!category || (item.category || 'Menu') === category) &&
+  const filtered = sortDishes(items.filter((item) => (!category || (item.category || 'Menu') === category) &&
     (!inStockOnly || item.available) &&
     (!tag || item.tags?.includes(tag)) &&
-    matchesDish(item, search));
+    matchesDish(item, search)), sort);
 
   return (
     <section aria-labelledby="menu-title">
@@ -99,10 +100,16 @@ export default function Menu({ items, locked, onAdd }) {
         <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} />
         Hide sold-out dishes
       </label>}
-      {(query || category || tag || inStockOnly) && <div className="row">
+      <label className="field">Sort dishes
+        <select value={sort} onChange={event => setSort(event.target.value)}>
+          <option value="">Menu order</option><option value="price-low">Price: low to high</option>
+          <option value="price-high">Price: high to low</option><option value="name">Name</option>
+        </select>
+      </label>
+      {(query || category || tag || inStockOnly || sort) && <div className="row">
         <p role="status">Showing {filtered.length} of {items.length} dishes</p>
         <button type="button" className="quiet" onClick={() => {
-          setQuery(''); setCategory(''); setTag(''); setInStockOnly(false);
+          setQuery(''); setCategory(''); setTag(''); setInStockOnly(false); setSort('');
         }}>Clear menu filters</button>
       </div>}
       {!filtered.length && <p className="empty">{items.length ? 'No dishes match your search.' : 'No dishes are available yet.'}</p>}

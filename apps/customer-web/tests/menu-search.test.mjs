@@ -8,3 +8,12 @@ test('matches words across name and tags in any order', () => {
   assert.ok(matchesDish(item, ''));
   assert.ok(!matchesDish(item, 'paneer steamed'));
 });
+
+test('sorts by base price without mutating the original menu', async () => {
+  const { sortDishes } = await import('../src/features/menu/search.mjs');
+  const items = [{ name: 'Tea', pricePaise: 2000 }, { name: 'Coffee', pricePaise: 5000 }];
+  assert.deepEqual(sortDishes(items, 'price-high').map(dish => dish.name), ['Coffee', 'Tea']);
+  assert.deepEqual(sortDishes(items, 'price-low').map(dish => dish.name), ['Tea', 'Coffee']);
+  assert.deepEqual(sortDishes(items, 'name').map(dish => dish.name), ['Coffee', 'Tea']);
+  assert.equal(items[0].name, 'Tea');
+});
