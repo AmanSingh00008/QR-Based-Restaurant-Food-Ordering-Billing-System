@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { compareRequests } from './queue.mjs';
+import { compareRequests, validRequestTime } from './queue.mjs';
 import { useResource } from '../../hooks/useResource.js';
 
 export function AssistanceQueue({ request }) {
@@ -37,7 +37,7 @@ export function AssistanceQueue({ request }) {
     {!loading && !error && pending.length > 0 && !visible.length && <p className="panel muted">No requests of this type.</p>}
     <div className="ticket-grid">{visible.map((item) => <article key={item.id} className="panel stack">
       <div className="section-head"><h3>{item.tableName}</h3><span className="pill">{item.reason === 'bill' ? 'Bill requested' : 'Assistance requested'}</span></div>
-      {item.createdAt && <time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleString()}</time>}
+      {validRequestTime(item.createdAt) ? <time dateTime={validRequestTime(item.createdAt).toISOString()}>{validRequestTime(item.createdAt).toLocaleString()}</time> : <span className="muted">Request time unavailable</span>}
       <button className="secondary" disabled={busy} onClick={() => resolve(item.id)}>Mark resolved</button>
     </article>)}</div>
   </section>;

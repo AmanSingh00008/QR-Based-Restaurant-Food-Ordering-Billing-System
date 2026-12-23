@@ -1,5 +1,11 @@
 export function compareRequests(a, b) {
-  const time = value => { const parsed = Date.parse(value); return Number.isFinite(parsed) ? parsed : Infinity; };
+  const time = value => validRequestTime(value)?.getTime() ?? Infinity;
   const left = time(a.createdAt), right = time(b.createdAt);
   return left === right ? 0 : left < right ? -1 : 1;
+}
+
+export function validRequestTime(value) {
+  if (typeof value !== 'string' || !value.trim()) return null;
+  const date = new Date(value);
+  return Number.isFinite(date.getTime()) ? date : null;
 }
