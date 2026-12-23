@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
+import { compareRequests } from './queue.mjs';
 import { useResource } from '../../hooks/useResource.js';
 
 export function AssistanceQueue({ request }) {
   const { data, error, loading, refresh } = useResource(request, '/assistance', 'requests', 5000);
   const [busy, setBusy] = useState(false);
   const [issue, setIssue] = useState('');
-  const pending = (data ?? []).filter(({ status }) => status !== 'resolved');
+  const pending = (data ?? []).filter(({ status }) => status !== 'resolved').sort(compareRequests);
 
   async function resolve(id) {
     setBusy(true);
