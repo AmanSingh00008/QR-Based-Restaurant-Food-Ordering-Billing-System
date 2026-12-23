@@ -5,12 +5,13 @@ import { downloadSummary } from './report-csv.mjs';
 import { money } from '../../lib/format.mjs';
 
 export function Reports({ request }) {
-  const { data, loading, error, refresh } = useResource(request, '/reports', 'report');
+  const { data, loading, error, refresh, lastUpdated } = useResource(request, '/reports', 'report');
   return <section className="stack">
     <div className="section-head"><div><h2>Sales snapshot</h2><p className="muted">Total activity across all restaurant orders.</p></div>
       <div className="row"><button className="secondary" onClick={refresh}>Refresh</button>
       <button className="secondary" disabled={!data} onClick={() => downloadSummary(data)}>Export CSV</button></div></div>
     {loading && <p role="status">Loading reports…</p>}
+    {lastUpdated && <p className="muted">Snapshot loaded <time dateTime={lastUpdated.toISOString()}>{lastUpdated.toLocaleString()}</time>{error ? ' · Refresh failed; showing last successful snapshot.' : ''}</p>}
     {error && <p role="alert" className="error">{error}</p>}
     {data && <dl className="metrics">
       <div className="panel"><dt>Orders</dt><dd>{data.orders}</dd></div>

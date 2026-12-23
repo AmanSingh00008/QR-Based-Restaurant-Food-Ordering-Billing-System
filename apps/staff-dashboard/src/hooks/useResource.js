@@ -4,6 +4,7 @@ export function useResource(request, path, key, refreshMs = 0) {
   const [data, setData] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
+  const [lastUpdated, setLastUpdated] = useState(null);
   const [generation, setGeneration] = useState(0);
   const refresh = useCallback(() => setGeneration((n) => n + 1), []);
 
@@ -17,6 +18,7 @@ export function useResource(request, path, key, refreshMs = 0) {
         const result = await request(path, { signal: controller.signal });
         if (active) {
           setData(result[key]);
+          setLastUpdated(new Date());
           setError('');
         }
       } catch (error) {
@@ -36,5 +38,5 @@ export function useResource(request, path, key, refreshMs = 0) {
     };
   }, [request, path, key, refreshMs, generation]);
 
-  return { data, error, loading, refresh };
+  return { data, error, loading, refresh, lastUpdated };
 }
