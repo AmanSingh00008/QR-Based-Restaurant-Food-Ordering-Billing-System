@@ -17,3 +17,9 @@ test('sorts by base price without mutating the original menu', async () => {
   assert.deepEqual(sortDishes(items, 'name').map(dish => dish.name), ['Coffee', 'Tea']);
   assert.equal(items[0].name, 'Tea');
 });
+
+test('search handles Unicode equivalent menu text without searching non-text fields', () => {
+  assert.ok(matchesDish({name:'Café',tags:['Vegan']}, 'CAFE\u0301 ＶＥＧＡＮ'));
+  assert.ok(!matchesDish({name:'Tea',tags:[123]}, '123'));
+  assert.ok(!matchesDish({name:'Tea',tags:'Vegan'}, 'vegan'));
+});

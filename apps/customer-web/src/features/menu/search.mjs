@@ -1,7 +1,7 @@
 export function matchesDish(item, query) {
-  const searchText = [item.name, item.description, item.category, ...(item.tags ?? [])]
-    .join(' ').toLowerCase();
-  return query.toLowerCase().split(/\s+/).filter(Boolean)
+  const searchText = [item.name, item.description, item.category, ...(Array.isArray(item.tags) ? item.tags : [])]
+    .filter(value => typeof value === 'string').join(' ').normalize('NFKC').toLowerCase();
+  return query.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean)
     .every((word) => searchText.includes(word));
 }
 
