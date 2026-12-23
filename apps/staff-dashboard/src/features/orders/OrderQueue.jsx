@@ -3,7 +3,7 @@ import { useResource } from '../../hooks/useResource.js';
 import { money, statusLabel } from '../../lib/format.mjs';
 import { TransferOrder } from './TransferOrder.jsx';
 import { Bill } from '../billing/Bill.jsx';
-import { actionLabels, compareOrders, delayedOrder, orderActions, orderMatches, orderStatuses } from './order-actions.mjs';
+import { actionLabels, compareOrders, delayedOrder, orderActions, orderMatches, orderSearchMatches, orderStatuses } from './order-actions.mjs';
 
 function Ticket({ order, role, busy, onStatus, onBill, onTransfer }) {
   const elapsed = Math.max(0, Math.floor((Date.now() - Date.parse(order.createdAt)) / 60000));
@@ -50,6 +50,7 @@ function Ticket({ order, role, busy, onStatus, onBill, onTransfer }) {
 export function OrderQueue({ request, role, watch }) {
   const { data, error, loading, refresh } = useResource(request, '/orders', 'orders', 5000);
   const [filter, setFilter] = useState('active');
+  const [query, setQuery] = useState('');
   const [station, setStation] = useState('');
   const [busy, setBusy] = useState(null);
   const [note, setNote] = useState('');
@@ -79,7 +80,7 @@ export function OrderQueue({ request, role, watch }) {
     (order.items ?? []).map((item) => item.kitchenStation || 'Kitchen')
   ))].sort();
   const activeStation = stations.includes(station) ? station : '';
-  const tickets = [...(data ?? [])].filter((order) => orderMatches(order, filter) && (!activeStation ||
+  const tickets = [...(data ?? [])].filter((order) => orderSearchMatches(order, query) && orderMatches(order, filter) && (!activeStation ||
     (order.items ?? []).some((item) => (item.kitchenStation || 'Kitchen') === activeStation))
   ).sort(compareOrders);
   const newOrders = (data ?? []).filter((order) => order.status === 'placed').length;
@@ -123,6 +124,7 @@ export function OrderQueue({ request, role, watch }) {
         {newOrders ? `${newOrders} awaiting acceptance` : 'No orders awaiting acceptance'}
       </p>
     </div>
+    <label>Search orders<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Table, order number, or dish" /></label>
     {note && <p role="status" className="notice">{note}</p>}
     {(mutationError || error) && <p role="alert" className="error">{mutationError || error}</p>}
     {loading && <p role="status">Loading orders…</p>}

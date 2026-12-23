@@ -92,3 +92,11 @@ test('recognizes order events spanning streamed chunks while ignoring heartbeat 
   await watchOrders('example', () => updates++, new AbortController().signal);
   assert.equal(updates, 1);
 });
+
+test('finds orders by multiple terms across table, reference and dish', async () => {
+  const { orderSearchMatches } = await import('../src/features/orders/order-actions.mjs');
+  const order = { tableName: 'Patio 2', orderNumber: 'ORD-42', items: [{ name: 'Chilli Paneer' }] };
+  assert.equal(orderSearchMatches(order, 'PANEER patio 42'), true);
+  assert.equal(orderSearchMatches(order, 'patio rice'), false);
+  assert.equal(orderSearchMatches({}, ''), true);
+});

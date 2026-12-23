@@ -48,3 +48,9 @@ export function orderMatches(order, filter) {
   if (filter === 'paid') return order.paymentStatus === 'paid';
   return order.status === filter;
 }
+
+export function orderSearchMatches(order, query) {
+  const text = [order.tableName, order.orderNumber, order.id, ...(order.items ?? []).map(item => item.name)]
+    .filter(value => value != null).join(' ').toLowerCase();
+  return String(query ?? '').toLowerCase().trim().split(/\s+/).filter(Boolean).every(word => text.includes(word));
+}
