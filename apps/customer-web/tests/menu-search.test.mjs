@@ -23,3 +23,11 @@ test('search handles Unicode equivalent menu text without searching non-text fie
   assert.ok(!matchesDish({name:'Tea',tags:[123]}, '123'));
   assert.ok(!matchesDish({name:'Tea',tags:'Vegan'}, 'vegan'));
 });
+
+test('keeps unusable prices at the end in either price order', async () => {
+  const {sortDishes} = await import('../src/features/menu/search.mjs');
+  const dishes = [{name:'missing'}, {name:'Tea',pricePaise:0}, {name:'bad',pricePaise:-1}, {name:'Coffee', pricePaise:1000}];
+  assert.deepEqual(sortDishes(dishes,'price-low').map(x=>x.name), ['Tea','Coffee','missing','bad']);
+  assert.deepEqual(sortDishes(dishes,'price-high').map(x=>x.name), ['Coffee','Tea','missing','bad']);
+  assert.equal(dishes[0].name,'missing');
+});

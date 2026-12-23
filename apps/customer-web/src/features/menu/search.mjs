@@ -7,7 +7,12 @@ export function matchesDish(item, query) {
 
 export function sortDishes(items, mode) {
   if (mode === 'price-low' || mode === 'price-high') {
-    return [...items].sort((a, b) => mode === 'price-low' ? a.pricePaise - b.pricePaise : b.pricePaise - a.pricePaise);
+    const valid = value => Number.isSafeInteger(value) && value >= 0;
+    return [...items].sort((a, b) => {
+      const left = valid(a.pricePaise), right = valid(b.pricePaise);
+      if (!left || !right) return left === right ? 0 : left ? -1 : 1;
+      return mode === 'price-low' ? a.pricePaise - b.pricePaise : b.pricePaise - a.pricePaise;
+    });
   }
   if (mode === 'name') return [...items].sort((a, b) => String(a.name ?? '').localeCompare(String(b.name ?? '')));
   return items;
