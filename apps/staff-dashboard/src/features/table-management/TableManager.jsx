@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { sortTables } from './table-sort.mjs';
 import { matchesTable } from './table-filter.mjs';
 import QRCode from 'qrcode';
 import { useResource } from '../../hooks/useResource.js';
@@ -72,7 +73,8 @@ export function TableManager({ request }) {
   const [minimumSeats, setMinimumSeats] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
-  const tables = (data ?? []).filter(table => matchesTable(table, query, status, minimumSeats));
+  const [sort, setSort] = useState('name');
+  const tables = sortTables((data ?? []).filter(table => matchesTable(table, query, status, minimumSeats)), sort);
 
   async function save(body, table, rotate = false) {
     setBusy(true);
@@ -114,6 +116,7 @@ export function TableManager({ request }) {
     <div className="actions">
       <label>Find table<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Table name" /></label>
       <label>Minimum seats<select value={minimumSeats} onChange={event => setMinimumSeats(event.target.value)}><option value="">Any capacity</option>{[2,4,6,8,10,12].map(seats => <option key={seats} value={seats}>{seats}+</option>)}</select></label>
+      <label>Sort tables<select value={sort} onChange={event => setSort(event.target.value)}><option value="name">Table name</option><option value="capacity">Largest capacity</option></select></label>
       <label>Table status<select value={status} onChange={event => setStatus(event.target.value)}>
         <option value="">All tables</option><option value="active">Active</option><option value="disabled">Disabled</option>
       </select></label>
