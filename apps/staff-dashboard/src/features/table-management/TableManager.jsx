@@ -69,9 +69,10 @@ export function TableManager({ request }) {
   const [issue, setIssue] = useState('');
   const [message, setMessage] = useState('');
   const [qr, setQR] = useState(null);
+  const [minimumSeats, setMinimumSeats] = useState('');
   const [query, setQuery] = useState('');
   const [status, setStatus] = useState('');
-  const tables = (data ?? []).filter(table => matchesTable(table, query, status));
+  const tables = (data ?? []).filter(table => matchesTable(table, query, status, minimumSeats));
 
   async function save(body, table, rotate = false) {
     setBusy(true);
@@ -112,6 +113,7 @@ export function TableManager({ request }) {
     {!loading && !error && !(data?.length) && <p className="panel muted">No tables yet.</p>}
     <div className="actions">
       <label>Find table<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Table name" /></label>
+      <label>Minimum seats<select value={minimumSeats} onChange={event => setMinimumSeats(event.target.value)}><option value="">Any capacity</option>{[2,4,6,8,10,12].map(seats => <option key={seats} value={seats}>{seats}+</option>)}</select></label>
       <label>Table status<select value={status} onChange={event => setStatus(event.target.value)}>
         <option value="">All tables</option><option value="active">Active</option><option value="disabled">Disabled</option>
       </select></label>
