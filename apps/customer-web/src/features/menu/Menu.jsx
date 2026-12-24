@@ -105,7 +105,7 @@ export default function Menu({ items, locked, onAdd }) {
       <label className="field">Sort dishes
         <select value={sort} onChange={event => setSort(event.target.value)}>
           <option value="">Menu order</option><option value="price-low">Price: low to high</option>
-          <option value="price-high">Price: high to low</option><option value="name">Name</option>
+          <option value="price-high">Price: high to low</option><option value="name">Name</option><option value="prep-fastest">Quickest preparation</option>
         </select>
       </label>
       {(query || category || tag || inStockOnly || sort) && <div className="row">

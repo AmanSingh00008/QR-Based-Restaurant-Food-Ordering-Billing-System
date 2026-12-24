@@ -14,6 +14,11 @@ export function sortDishes(items, mode) {
       return mode === 'price-low' ? a.pricePaise - b.pricePaise : b.pricePaise - a.pricePaise;
     });
   }
+  if (mode === 'prep-fastest') return [...items].sort((a, b) => {
+    const minutes = item => Number.isSafeInteger(item.prepMinutes) && item.prepMinutes > 0 ? item.prepMinutes : Infinity;
+    const left = minutes(a), right = minutes(b);
+    return left === right ? 0 : left < right ? -1 : 1;
+  });
   if (mode === 'name') return [...items].sort((a, b) => String(a.name ?? '').localeCompare(String(b.name ?? '')));
   return items;
 }
