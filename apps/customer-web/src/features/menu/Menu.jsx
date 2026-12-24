@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { matchesPrepLimit } from './prep-filter.mjs';
 import { matchesDish, sortDishes } from './search.mjs';
 import { money } from '../../lib/format.mjs';
 
@@ -70,6 +71,7 @@ export default function Menu({ items, locked, onAdd }) {
   const [query, setQuery] = useState('');
   const [sort, setSort] = useState('');
   const [tag, setTag] = useState('');
+  const [prepLimit, setPrepLimit] = useState('');
   const [inStockOnly, setInStockOnly] = useState(false);
   const categories = [...new Set(items.map((item) => item.category || 'Menu'))];
   const tags = [...new Set(items.flatMap((item) => item.tags ?? []))].sort();
@@ -79,7 +81,7 @@ export default function Menu({ items, locked, onAdd }) {
   const filtered = sortDishes(items.filter((item) => (!activeCategory || (item.category || 'Menu') === activeCategory) &&
     (!inStockOnly || item.available) &&
     (!activeTag || item.tags?.includes(activeTag)) &&
-    matchesDish(item, search)), sort);
+    matchesDish(item, search) && matchesPrepLimit(item, prepLimit)), sort);
 
   return (
     <section aria-labelledby="menu-title">
@@ -102,16 +104,17 @@ export default function Menu({ items, locked, onAdd }) {
         <input type="checkbox" checked={inStockOnly} onChange={(event) => setInStockOnly(event.target.checked)} />
         Hide sold-out dishes
       </label>}
+      <label className="field">Estimated preparation within<select value={prepLimit} onChange={event => setPrepLimit(event.target.value)}><option value="">Any time</option><option value="10">10 minutes</option><option value="15">15 minutes</option><option value="30">30 minutes</option></select></label>
       <label className="field">Sort dishes
         <select value={sort} onChange={event => setSort(event.target.value)}>
           <option value="">Menu order</option><option value="price-low">Price: low to high</option>
           <option value="price-high">Price: high to low</option><option value="name">Name</option><option value="prep-fastest">Quickest preparation</option>
         </select>
       </label>
-      {(query || category || tag || inStockOnly || sort) && <div className="row">
+      {(query || category || tag || inStockOnly || sort || prepLimit) && <div className="row">
         <p role="status">Showing {filtered.length} of {items.length} dishes</p>
         <button type="button" className="quiet" onClick={() => {
-          setQuery(''); setCategory(''); setTag(''); setInStockOnly(false); setSort('');
+          setQuery(''); setCategory(''); setTag(''); setInStockOnly(false); setSort(''); setPrepLimit('');
         }}>Clear menu filters</button>
       </div>}
       {!filtered.length && <p className="empty">{items.length ? 'No dishes match your search.' : 'No dishes are available yet.'}</p>}
