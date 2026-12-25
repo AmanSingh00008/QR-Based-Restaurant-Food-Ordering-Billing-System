@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { useResource } from '../../hooks/useResource.js';
 import { money, toPaise } from '../../lib/format.mjs';
 import { matchesMenu } from './menu-filter.mjs';
-import { optionsText, parseOptions } from './menu-fields.mjs';
+import { optionsText, parseOptions, parseLabels, parsePrepMinutes } from './menu-fields.mjs';
 
 function MenuForm({ request, current, onSaved, onCancel }) {
   const [pending, setPending] = useState(false);
@@ -11,7 +11,6 @@ function MenuForm({ request, current, onSaved, onCancel }) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
     const get = (name) => String(form.get(name) ?? '').trim();
-    const labels = (name) => get(name).split(',').map((value) => value.trim()).filter(Boolean);
     setError('');
     setPending(true);
     try {
@@ -19,8 +18,8 @@ function MenuForm({ request, current, onSaved, onCancel }) {
         name: get('name'), category: get('category'), description: get('description'),
         pricePaise: toPaise(get('price')), available: form.has('available'),
         variants: parseOptions(get('variants')), modifiers: parseOptions(get('modifiers')),
-        imageUrl: get('imageUrl'), prepMinutes: get('prepMinutes') ? Number(get('prepMinutes')) : null,
-        tags: labels('tags'), allergens: labels('allergens'),
+        imageUrl: get('imageUrl'), prepMinutes: parsePrepMinutes(get('prepMinutes')),
+        tags: parseLabels(get('tags'), 'Tags'), allergens: parseLabels(get('allergens'), 'Allergens'),
         kitchenStation: get('kitchenStation') || 'Kitchen',
       };
       if (!body.name || !body.category) throw new Error('Name and category are required.');
