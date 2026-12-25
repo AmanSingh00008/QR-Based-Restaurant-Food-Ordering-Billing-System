@@ -53,6 +53,6 @@ export function orderMatches(order, filter) {
 
 export function orderSearchMatches(order, query) {
   const text = [order.tableName, order.orderNumber, order.id, ...(order.items ?? []).map(item => item.name)]
-    .filter(value => value != null).join(' ').toLowerCase();
-  return String(query ?? '').toLowerCase().trim().split(/\s+/).filter(Boolean).every(word => text.includes(word));
+    .filter(value => value != null).join(' ').normalize('NFKC').toLowerCase();
+  return String(query ?? '').normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean).every(word => text.includes(word));
 }

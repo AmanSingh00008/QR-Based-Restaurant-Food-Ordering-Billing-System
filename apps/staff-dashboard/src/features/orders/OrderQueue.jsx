@@ -125,6 +125,8 @@ export function OrderQueue({ request, role, watch }) {
       </p>
     </div>
     <label>Search orders<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Table, order number, or dish" /></label>
+    <p role="status" className="muted">Showing {tickets.length} of {(data ?? []).length} returned orders</p>
+    {(query || activeStation || filter !== 'active') && <button type="button" className="secondary" onClick={() => { setQuery(''); setStation(''); setFilter('active'); }}>Reset order queue filters</button>}
     {note && <p role="status" className="notice">{note}</p>}
     {(mutationError || error) && <p role="alert" className="error">{mutationError || error}</p>}
     {loading && <p role="status">Loading orders…</p>}
