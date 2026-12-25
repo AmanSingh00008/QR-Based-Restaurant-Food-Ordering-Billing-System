@@ -14,3 +14,10 @@ export function matchesRequestTable(request, query) {
   const name = String(request.tableName ?? '').normalize('NFKC').toLowerCase();
   return query.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean).every(term => name.includes(term));
 }
+
+export function isRequestWaiting(request, minutes, now = Date.now()) {
+  if (minutes === "") return true;
+  if (!["5","10","20"].includes(minutes)) return false;
+  const time = validRequestTime(request.createdAt)?.getTime();
+  return Number.isFinite(now) && time !== undefined && now - time >= Number(minutes) * 60_000;
+}

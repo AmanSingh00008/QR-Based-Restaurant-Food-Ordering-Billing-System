@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { compareRequests, validRequestTime, matchesRequestTable } from './queue.mjs';
+import { compareRequests, validRequestTime, matchesRequestTable, isRequestWaiting } from './queue.mjs';
 import { useResource } from '../../hooks/useResource.js';
 
 export function AssistanceQueue({ request }) {
@@ -7,10 +7,12 @@ export function AssistanceQueue({ request }) {
   const [busy, setBusy] = useState(false);
   const [query, setQuery] = useState('');
   const [reason, setReason] = useState('');
+  const [waiting, setWaiting] = useState('');
   const [issue, setIssue] = useState('');
   const pending = (data ?? []).filter(({ status }) => status !== 'resolved').sort(compareRequests);
 
-  const visible = pending.filter(item => matchesRequestTable(item, query) && (!reason || (reason === 'bill' ? item.reason === 'bill' : item.reason !== 'bill')));
+  const now = Date.now();
+  const visible = pending.filter(item => matchesRequestTable(item, query) && isRequestWaiting(item, waiting, now) && (!reason || (reason === 'bill' ? item.reason === 'bill' : item.reason !== 'bill')));
 
   async function resolve(id) {
     setBusy(true);
@@ -32,6 +34,7 @@ export function AssistanceQueue({ request }) {
     <label className="compact">Request type<select value={reason} onChange={event => setReason(event.target.value)}>
       <option value="">All open requests</option><option value="bill">Bills</option><option value="assistance">Assistance</option>
     </select></label>
+    <label className="compact">Waiting at least<select value={waiting} onChange={event => setWaiting(event.target.value)}><option value="">Any time</option><option value="5">5 minutes</option><option value="10">10 minutes</option><option value="20">20 minutes</option></select></label>
     <p role="status" className="muted">Showing {visible.length} of {pending.length} open requests</p>
     {loading && <p role="status">Loading requests…</p>}
     {(error || issue) && <p role="alert" className="error">{error || issue}</p>}
