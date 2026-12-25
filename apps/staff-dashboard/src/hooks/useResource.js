@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { loadResourceValue, resourceErrorMessage } from './resource-value.mjs';
 
 export function useResource(request, path, key, refreshMs = 0) {
   const [data, setData] = useState(null);
@@ -15,14 +16,14 @@ export function useResource(request, path, key, refreshMs = 0) {
 
     async function load() {
       try {
-        const result = await request(path, { signal: controller.signal });
+        const value = await loadResourceValue(request, path, key, controller.signal);
         if (active) {
-          setData(result[key]);
+          setData(value);
           setLastUpdated(new Date());
           setError('');
         }
       } catch (error) {
-        if (active) setError(error.message);
+        if (active) setError(resourceErrorMessage(error));
       } finally {
         if (active) {
           setLoading(false);
