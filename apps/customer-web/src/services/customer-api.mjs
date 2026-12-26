@@ -1,3 +1,5 @@
+import { validateMenuResponse } from './menu-response.mjs';
+
 const base = (import.meta.env?.VITE_API_URL || import.meta.env?.VITE_API_BASE_URL || 'http://localhost:4000').replace(/\/+$/, '');
 
 export class ApiError extends Error {
@@ -30,7 +32,7 @@ export function createCustomerApi({ baseUrl = base, request = globalThis.fetch }
 
   return {
     settings: (signal) => send('/api/public/settings', { signal }),
-    menu: (token, signal) => send(tablePath(token) + '/menu', { signal }),
+    menu: async (token, signal) => validateMenuResponse(await send(tablePath(token) + '/menu', { signal })),
     placeOrder: (token, items, key) => send(tablePath(token) + '/orders', { body: { items }, key, method: 'POST' }),
     order: (token, id, signal) => send(orderPath(token, id), { signal }),
     bill: (token, id, signal) => send(orderPath(token, id) + '/bill', { signal }),
