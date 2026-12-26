@@ -6,7 +6,10 @@ test('encodes QR token and order ID without double /api', async () => {
   const calls = [];
   const client = createCustomerApi({
     baseUrl: 'https://restaurant.test/api/',
-    request: async (url) => { calls.push(url); return Response.json({}); },
+    request: async (url) => {
+      calls.push(url);
+      return Response.json(url.endsWith('/menu') ? { table: { id: 'table-1', name: 'Table 1' }, items: [] } : {});
+    },
   });
   await client.menu('token/one');
   await client.order('token/one', 'id?two');
