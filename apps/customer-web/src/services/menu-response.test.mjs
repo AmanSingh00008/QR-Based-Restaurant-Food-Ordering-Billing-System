@@ -20,3 +20,19 @@ test('optional fields safely omitted remain compatible with older menu entries',
   const minimal = { id:'m2',name:'Water',pricePaise:0,available:false };
   assert.deepEqual(await menu({table,items:[minimal]}), {table,items:[minimal]});
 });
+
+test('duplicate option and dietary names reject before rendering duplicate keys', async () => {
+  for (const fields of [
+    { variants: [{name:'Large',deltaPaise:0},{name:' large ',deltaPaise:100}] },
+    { modifiers: [{name:'Milk',deltaPaise:0},{name:'Milk',deltaPaise:100}] },
+    { tags: ['Vegan','vegan'] }, { allergens:['Nuts','nuts'] },
+  ]) await assert.rejects(menu({table,items:[{...item,...fields}]}), /Unexpected restaurant menu response/);
+});
+test('menu response rejects impossible amounts, oversized choice lists and invalid prep estimates', async () => {
+  for (const fields of [
+    { pricePaise: 100_000_001 }, { variants: [{name:'Large',deltaPaise:-1}] },
+    { modifiers: [{name:'Milk',deltaPaise:100_000_001}] },
+    { modifiers: Array.from({length:21},(_,i)=>({name:'Extra '+i,deltaPaise:0})) },
+    { prepMinutes:0 }, { prepMinutes:181 }, { prepMinutes:2.5 },
+  ]) await assert.rejects(menu({table,items:[{...item,...fields}]}), /Unexpected restaurant menu response/);
+});
