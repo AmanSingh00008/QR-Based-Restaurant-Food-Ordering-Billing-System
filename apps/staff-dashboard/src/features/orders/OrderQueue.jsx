@@ -124,7 +124,7 @@ export function OrderQueue({ request, role, watch }) {
         {newOrders ? `${newOrders} awaiting acceptance` : 'No orders awaiting acceptance'}
       </p>
     </div>
-    <label>Search orders<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Table, order number, or dish" /></label>
+    <label>Search orders<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Table, order, dish, station or option" /></label>
     <p role="status" className="muted">Showing {tickets.length} of {(data ?? []).length} returned orders</p>
     {(query || activeStation || filter !== 'active') && <button type="button" className="secondary" onClick={() => { setQuery(''); setStation(''); setFilter('active'); }}>Reset order queue filters</button>}
     {note && <p role="status" className="notice">{note}</p>}

@@ -52,7 +52,16 @@ export function orderMatches(order, filter) {
 }
 
 export function orderSearchMatches(order, query) {
-  const text = [order.tableName, order.orderNumber, order.id, ...(order.items ?? []).map(item => item.name)]
-    .filter(value => value != null).join(' ').normalize('NFKC').toLowerCase();
+  const optionName = option => typeof option === 'string' ? option : option?.name;
+  const items = Array.isArray(order?.items) ? order.items : [];
+  // Kitchen staff can locate tickets by dish, station and selected options.
+  // Avoid indexing free-form notes or converting arbitrary objects to text.
+  const itemFields = items.filter(item => item && typeof item === 'object').flatMap(item => [
+    item?.name, item?.kitchenStation || 'Kitchen', optionName(item?.variant),
+    ...(Array.isArray(item?.modifiers) ? item.modifiers.map(optionName) : []),
+  ]);
+  const text = [order?.tableName, order?.orderNumber, order?.id, ...itemFields]
+    .filter(value => typeof value === 'string' || typeof value === 'number')
+    .join(' ').normalize('NFKC').toLowerCase();
   return String(query ?? '').normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean).every(word => text.includes(word));
 }
