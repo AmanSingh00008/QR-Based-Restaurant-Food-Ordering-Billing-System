@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { parseTableFields } from './table-fields.mjs';
 import { sortTables } from './table-sort.mjs';
 import { matchesTable } from './table-filter.mjs';
 import QRCode from 'qrcode';
@@ -100,11 +101,17 @@ export function TableManager({ request }) {
     <header><h2>Tables & QR codes</h2><p className="muted">Print a QR for each active table. For customers’ phones, set the customer URL to a reachable host, not localhost.</p></header>
     <form className="panel table-form" key={editing?.id || `new-${formVersion}`} onSubmit={(event) => {
       event.preventDefault();
+      if (busy) return;
       const form = new FormData(event.currentTarget);
-      const name = String(form.get('name') || '').trim();
-      if (name) save({ name, capacity: Number(form.get('capacity')) }, editing);
+      try {
+        const fields = parseTableFields(form.get('name'), form.get('capacity'));
+        save(fields, editing);
+      } catch (error) {
+        setMessage('');
+        setIssue(error.message);
+      }
     }}>
-      <label>{editing ? 'Edit table name' : 'New table name'}<input name="name" maxLength={60} defaultValue={editing?.name} placeholder="Patio 3" required /></label>
+      <label>{editing ? 'Edit table name' : 'New table name'}<input name="name" maxLength={80} defaultValue={editing?.name} placeholder="Patio 3" required /></label>
       <label>Seats<input name="capacity" type="number" min={1} max={99} required defaultValue={editing?.capacity || 4} /></label>
       <button disabled={busy}>{editing ? 'Save table' : 'Create table'}</button>
       {editing && <button type="button" className="secondary" disabled={busy} onClick={() => setEditing(null)}>Cancel</button>}
