@@ -5,7 +5,10 @@ export function compareRequests(a, b) {
 }
 
 export function validRequestTime(value) {
-  if (typeof value !== 'string' || !value.trim()) return null;
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return null;
+  const day = value.slice(0, 10);
+  const calendar = new Date(day);
+  if (!Number.isFinite(calendar.getTime()) || calendar.toISOString().slice(0, 10) !== day) return null;
   const date = new Date(value);
   return Number.isFinite(date.getTime()) ? date : null;
 }
@@ -15,9 +18,14 @@ export function matchesRequestTable(request, query) {
   return query.normalize('NFKC').toLowerCase().split(/\s+/).filter(Boolean).every(term => name.includes(term));
 }
 
+export function requestWaitMinutes(request, now = Date.now()) {
+  const time = validRequestTime(request?.createdAt)?.getTime();
+  return Number.isFinite(now) && time !== undefined && time <= now
+    ? Math.floor((now - time) / 60_000) : null;
+}
 export function isRequestWaiting(request, minutes, now = Date.now()) {
   if (minutes === "") return true;
   if (!["5","10","20"].includes(minutes)) return false;
-  const time = validRequestTime(request.createdAt)?.getTime();
-  return Number.isFinite(now) && time !== undefined && now - time >= Number(minutes) * 60_000;
+  const elapsed = requestWaitMinutes(request, now);
+  return elapsed !== null && elapsed >= Number(minutes);
 }
