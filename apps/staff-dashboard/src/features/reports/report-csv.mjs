@@ -1,10 +1,11 @@
+import { reportCount, reportRevenue } from "./metrics.mjs";
+
 export function summaryCsv(report) {
-  const count = (value) => Number.isSafeInteger(value) ? value : 0;
   return [
     'metric,value',
-    `orders,${count(report.orders)}`,
-    `paid_orders,${count(report.paidOrders)}`,
-    `net_revenue_paise,${count(report.revenuePaise)}`,
+    `orders,${reportCount(report.orders) ?? ""}`,
+    `paid_orders,${reportCount(report.paidOrders) ?? ""}`,
+    `net_revenue_paise,${reportRevenue(report.revenuePaise) ?? ""}`,
     '',
   ].join('\r\n');
 }
