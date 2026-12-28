@@ -33,14 +33,28 @@ export function compareOrders(a, b) {
   const archived = (status) => closed.has(status) ? 1 : 0;
   const priority = archived(a.status) - archived(b.status);
   if (priority !== 0) return priority;
-  const left = Date.parse(a.createdAt), right = Date.parse(b.createdAt);
+  const left = orderTimestamp(a.createdAt), right = orderTimestamp(b.createdAt);
   if (!Number.isFinite(left)) return Number.isFinite(right) ? 1 : 0;
   if (!Number.isFinite(right)) return -1;
   return archived(a.status) ? right - left : left - right;
 }
 
+function orderTimestamp(value) {
+  if (typeof value !== 'string' || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.test(value)) return NaN;
+  const day = value.slice(0, 10);
+  const calendar = new Date(day);
+  if (!Number.isFinite(calendar.getTime()) || calendar.toISOString().slice(0, 10) !== day || Number(value.slice(11, 13)) > 23) return NaN;
+  return Date.parse(value);
+}
+
+export function orderAgeMinutes(order, now = Date.now()) {
+  const time = orderTimestamp(order.createdAt);
+  return Number.isFinite(time) && Number.isFinite(now) && time <= now ? Math.floor((now - time) / 60000) : null;
+}
+
 export function delayedOrder(order, now = Date.now()) {
-  return !closed.has(order.status) && now - Date.parse(order.createdAt) >= 20 * 60 * 1000;
+  const age = orderAgeMinutes(order, now);
+  return !closed.has(order.status) && age !== null && age >= 20;
 }
 
 export function orderMatches(order, filter) {

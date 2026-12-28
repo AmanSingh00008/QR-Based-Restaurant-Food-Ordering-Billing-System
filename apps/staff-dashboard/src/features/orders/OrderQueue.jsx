@@ -3,10 +3,11 @@ import { useResource } from '../../hooks/useResource.js';
 import { money, statusLabel } from '../../lib/format.mjs';
 import { TransferOrder } from './TransferOrder.jsx';
 import { Bill } from '../billing/Bill.jsx';
-import { actionLabels, compareOrders, delayedOrder, orderActions, orderMatches, orderSearchMatches, orderStatuses } from './order-actions.mjs';
+import { actionLabels, compareOrders, delayedOrder, orderActions, orderAgeMinutes, orderMatches, orderSearchMatches, orderStatuses } from './order-actions.mjs';
 
 function Ticket({ order, role, busy, onStatus, onBill, onTransfer }) {
-  const elapsed = Math.max(0, Math.floor((Date.now() - Date.parse(order.createdAt)) / 60000));
+  const now = Date.now();
+  const elapsed = orderAgeMinutes(order, now);
   const label = String(order.orderNumber || order.id).slice(-8).toUpperCase();
   const grouped = new Map();
   for (const item of order.items ?? []) {
@@ -16,9 +17,9 @@ function Ticket({ order, role, busy, onStatus, onBill, onTransfer }) {
   }
   return <article className="panel ticket stack">
     <header className="section-head">
-      <div><strong>{order.tableName || 'Table order'}</strong><p className="muted">#{label}{Number.isFinite(elapsed) ? ` · ${elapsed}m ago` : ''}</p></div>
+      <div><strong>{order.tableName || 'Table order'}</strong><p className="muted">#{label}{elapsed !== null ? ` · ${elapsed}m ago` : ' · Order time unavailable'}</p></div>
       <div className="actions">
-        {delayedOrder(order) && <span className="pill pill-warn">Delayed</span>}
+        {delayedOrder(order, now) && <span className="pill pill-warn">Delayed</span>}
         <span className={`pill ${order.status === 'ready' ? 'pill-good' : ''}`}>{statusLabel(order.status)}</span>
       </div>
     </header>
