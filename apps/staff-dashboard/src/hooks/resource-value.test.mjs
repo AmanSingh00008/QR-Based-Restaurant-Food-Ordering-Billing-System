@@ -26,3 +26,24 @@ test('network rejection propagates, while non-Error values receive honest fallba
   assert.match(resourceErrorMessage('Offline'),/Could not refresh/);
   assert.match(resourceErrorMessage(null),/Could not refresh/);
 });
+
+test('rejects malformed or duplicate collection records before replacing the last valid dashboard snapshot', async () => {
+  const load = (key, value) => loadResourceValue(async () => ({ [key]: value }), '/example', key);
+  for (const key of ['items', 'tables', 'orders', 'requests', 'users']) {
+    for (const bad of [null, 0, [], {}, { id: ' ' }]) {
+      await assert.rejects(load(key, [bad]), /unexpected response/);
+    }
+    await assert.rejects(load(key, [{ id: 'same' }, { id: 'same' }]), /unexpected response/);
+  }
+  await assert.rejects(load('items', [{ id: 'dish', tags: 'spicy' }]), /unexpected response/);
+  await assert.rejects(load('items', [{ id: 'dish', variants: [null] }]), /unexpected response/);
+  await assert.rejects(load('orders', [{ id: 'order', items: [null] }]), /unexpected response/);
+  await assert.rejects(load('orders', [{ id: 'order', items: [{ modifiers: [null] }] }]), /unexpected response/);
+  await assert.rejects(load('requests', [{ id: 'req', tableName: 'T1', reason: 'unknown', status: 'pending' }]), /unexpected response/);
+  const request = { id: 'req', tableName: 'T1', reason: 'bill', status: 'pending', createdAt: 'bad' };
+  assert.deepEqual(await load('requests', [request]), [request]);
+  const order = { id: 'order', items: [{ variant: { name: 'Large' }, modifiers: ['Raita', { name: 'Onions' }] }] };
+  assert.deepEqual(await load('orders', [order]), [order]);
+  const dish = { id: 'dish', tags: ['spicy'], allergens: [], variants: [{ name: 'Large' }], modifiers: [] };
+  assert.deepEqual(await load('items', [dish]), [dish]);
+});
