@@ -122,13 +122,16 @@ export function TableManager({ request }) {
     {!loading && !error && !(data?.length) && <p className="panel muted">No tables yet.</p>}
     <div className="actions">
       <label>Find table<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Table name" /></label>
-      <label>Minimum seats<select value={minimumSeats} onChange={event => setMinimumSeats(event.target.value)}><option value="">Any capacity</option>{[2,4,6,8,10,12].map(seats => <option key={seats} value={seats}>{seats}+</option>)}</select></label>
+      <label>Minimum seats<select value={minimumSeats} onChange={event => setMinimumSeats(event.target.value)}><option value="">Any capacity</option>{Array.from({length: 12}, (_, index) => index + 1).map(seats => <option key={seats} value={seats}>{seats}+</option>)}</select></label>
       <label>Sort tables<select value={sort} onChange={event => setSort(event.target.value)}><option value="name">Table name</option><option value="capacity">Largest capacity</option></select></label>
       <label>Table status<select value={status} onChange={event => setStatus(event.target.value)}>
         <option value="">All tables</option><option value="active">Active</option><option value="disabled">Disabled</option>
       </select></label>
+      {(query || status || minimumSeats || sort !== 'name') && <button type="button" className="secondary" onClick={() => {
+        setQuery(''); setStatus(''); setMinimumSeats(''); setSort('name');
+      }}>Reset table filters</button>}
     </div>
-    {!loading && !error && data?.length > 0 && <p role="status">Showing {tables.length} of {data.length} tables</p>}
+    {!loading && !error && data?.length > 0 && <p role="status">Showing {tables.length} of {data.length} tables{tables.length === 0 ? ' — no tables match your filters.' : ''}</p>}
     <div className="ticket-grid">{tables.map((table) => <TableCard key={table.id} table={table} locked={busy} onQR={setQR}
       onToggle={() => {
         if (!table.active || window.confirm(`Disable ${table.name}? Customers will not be able to order from its link.`)) save({ active: !table.active }, table);
