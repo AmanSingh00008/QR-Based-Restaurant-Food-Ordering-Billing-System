@@ -29,3 +29,17 @@ export function isRequestWaiting(request, minutes, now = Date.now()) {
   const elapsed = requestWaitMinutes(request, now);
   return elapsed !== null && elapsed >= Number(minutes);
 }
+
+// The resolve endpoint returns the changed record. Only hide an exact, verified success.
+export function confirmedResolution(response, id) {
+  return typeof id === 'string' && Boolean(id) &&
+    response?.request?.id === id && response.request.status === 'resolved';
+}
+export function unresolvedRequests(requests, confirmedIds) {
+  return requests.filter(row => row.status === 'pending' && !confirmedIds.has(row.id));
+}
+export function pruneConfirmedResolutions(confirmedIds, requests) {
+  const remaining = new Set(requests.filter(row => row.status === 'pending').map(row => row.id));
+  const next = new Set([...confirmedIds].filter(id => remaining.has(id)));
+  return next.size === confirmedIds.size ? confirmedIds : next;
+}
