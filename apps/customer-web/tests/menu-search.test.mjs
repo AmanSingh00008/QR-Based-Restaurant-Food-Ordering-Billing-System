@@ -31,3 +31,17 @@ test('keeps unusable prices at the end in either price order', async () => {
   assert.deepEqual(sortDishes(dishes,'price-high').map(x=>x.name), ['Coffee','Tea','missing','bad']);
   assert.equal(dishes[0].name,'missing');
 });
+
+test('searches genuine variant and modifier names across other dish fields', () => {
+  const dish = { name: 'Masala Dosa', tags: ['Vegetarian'], variants: [{name:'Family size', deltaPaise:10000}],
+    modifiers:[{name:'Extra chutney',deltaPaise:500}] };
+  assert.ok(matchesDish(dish, 'chutney dosa family'));
+  assert.ok(matchesDish(dish, 'VEGETARIAN extra'));
+  assert.ok(!matchesDish(dish, '10000'));
+  assert.ok(!matchesDish(dish, 'cheese'));
+});
+test('ignores malformed customization options rather than inventing searchable values', () => {
+  assert.ok(!matchesDish({name:'Tea', variants:[null, {name:123}], modifiers:'Ginger'}, '123'));
+  assert.ok(!matchesDish({name:'Tea', variants:[null], modifiers:'Ginger'}, 'ginger'));
+  assert.ok(matchesDish({name:'Tea', variants:[null]}, 'tea'));
+});

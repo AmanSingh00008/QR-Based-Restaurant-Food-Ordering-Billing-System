@@ -89,7 +89,8 @@ export default function Menu({ items, locked, onAdd }) {
     <section aria-labelledby="menu-title">
       <h2 id="menu-title">Menu</h2>
       <label className="field">Find a dish
-        <input type="search" placeholder="Search dishes…" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <input type="search" placeholder="Search dishes, tags or options…" value={query} onChange={(event) => setQuery(event.target.value)} />
+        <small>Search names, categories, dietary tags and customization options.</small>
       </label>
       {categories.length > 1 && <div className="category-filters" aria-label="Menu categories">
         {['', ...categories].map((name) => (
