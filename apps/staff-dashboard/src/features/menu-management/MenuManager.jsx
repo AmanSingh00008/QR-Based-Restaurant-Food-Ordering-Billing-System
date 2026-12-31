@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useResource } from '../../hooks/useResource.js';
 import { money, toPaise } from '../../lib/format.mjs';
-import { matchesMenu } from './menu-filter.mjs';
+import { matchesMenu, menuStation, menuStations } from './menu-filter.mjs';
 import { optionsText, parseOptions, parseLabels, parsePrepMinutes } from './menu-fields.mjs';
 
 function MenuForm({ request, current, onSaved, onCancel }) {
@@ -71,7 +71,10 @@ export function MenuManager({ request }) {
   const [mutationError, setMutationError] = useState('');
   const [query, setQuery] = useState('');
   const [availability, setAvailability] = useState('');
-  const items = (data ?? []).filter(item => matchesMenu(item, query, availability));
+  const [station, setStation] = useState('');
+  const stations = menuStations(data ?? []);
+  const activeStation = stations.includes(station) ? station : '';
+  const items = (data ?? []).filter(item => matchesMenu(item, query, availability, activeStation));
 
   async function toggle(item) {
     setPending(item.id);
@@ -99,12 +102,22 @@ export function MenuManager({ request }) {
     {(error || mutationError) && <p className="error" role="alert">{error || mutationError}</p>}
     {loading && <p role="status">Loading menu…</p>}
     {!loading && !error && !(data?.length) && <p className="panel muted">No menu items yet.</p>}
-    <div className="actions"><label>Search menu<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Dish, category or station" /></label><label>Availability<select value={availability} onChange={event => setAvailability(event.target.value)}><option value="">All dishes</option><option value="available">Available</option><option value="sold-out">Sold out</option></select></label></div>
+    <div className="actions">
+      <label>Search menu<input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Dish, category or station" /></label>
+      <label>Availability<select value={availability} onChange={event => setAvailability(event.target.value)}><option value="">All dishes</option><option value="available">Available</option><option value="sold-out">Sold out</option></select></label>
+      {stations.length > 0 && <label>Kitchen station<select value={activeStation} onChange={event => setStation(event.target.value)}>
+        <option value="">All stations</option>
+        {stations.map(name => <option key={name} value={name}>{name}</option>)}
+      </select></label>}
+      {(query || availability || station) && <button type="button" className="secondary" onClick={() => { setQuery(''); setAvailability(''); setStation(''); }}>Clear menu filters</button>}
+    </div>
     {!loading && !error && data?.length > 0 && <p role="status">Showing {items.length} of {data.length} dishes</p>}
+    {!loading && !error && data?.length > 0 && !items.length && <p className="panel muted">No menu items match these filters.</p>}
     <div className="ticket-grid">
       {items.map((item) => <article className="panel stack" key={item.id}>
         <div className="section-head"><h3>{item.name}</h3><strong>{money(item.pricePaise)}</strong></div>
         <p className="muted">{item.category}{item.description ? ` · ${item.description}` : ''}</p>
+        <p className="muted">Station: {menuStation(item)}</p>
         <span className={`pill ${item.available ? 'pill-good' : ''}`}>{item.available ? 'Available' : 'Sold out'}</span>
         <div className="actions">
           <button className="secondary" onClick={() => setEditing({ item })}>Edit</button>
